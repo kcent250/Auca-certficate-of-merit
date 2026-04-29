@@ -1,0 +1,156 @@
+@model CertificateApp.Models.CertificateOfAttendance
+@{
+    ViewData["Title"] = "Certificate – " + Model.StudentName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var issueDate  = DateTime.Now.ToString("MMMM dd, yyyy");
+    var bornDate   = Model.BornDate?.ToString("MMMM dd, yyyy") ?? "—";
+    var validUntil = Model.AcademicYear ?? "—";
+    // Build QR payload
+    var qrPayload  = $"AUCA-CERT|ID:{Model.StudentID}|Name:{Model.StudentName}|Year:{Model.Year}|Issued:{issueDate}";
+    var qrUrl      = "/Certificate/GenerateQr?text=" + Uri.EscapeDataString(qrPayload);
+}
+
+@section Styles {
+  <link rel="stylesheet" href="~/css/certificate.css"/>
+}
+
+<!-- ── Toolbar (hidden when printing) ── -->
+<div class="cert-toolbar no-print">
+  <a href="javascript:history.back()" class="btn btn-outline">← Back to Search</a>
+  <div style="display:flex; gap:.75rem;">
+    <a href="/Certificate/DownloadPdf?studentId=@Uri.EscapeDataString(Model.StudentID ?? "")"
+       class="btn btn-primary">
+      Download PDF
+    </a>
+    <button onclick="window.print()" class="btn btn-outline">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      Print
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- THE CERTIFICATE                                                        -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div class="cert-page" id="certificate">
+
+  <!-- Corner ornaments -->
+  <span class="corner corner-tl"></span>
+  <span class="corner corner-tr"></span>
+  <span class="corner corner-bl"></span>
+  <span class="corner corner-br"></span>
+
+  <!-- ── Letterhead ── -->
+  <header class="cert-header">
+    <div class="cert-logo-row">
+      <img src="~/images/auca-logo.png" class="cert-logo-img" alt="AUCA logo"/>
+      <div class="cert-uni-info">
+        <div class="cert-uni-name">Adventist University of Central Africa</div>
+        <div class="cert-dept-name">Directorate for Admissions and Academic Records</div>
+        <div class="cert-contact">
+          Mobile: (+250) 724 796 996 / 724 474 805 / 788 473 035<br/>
+          Email: <span class="cert-email">registrar@auca.ac.rw</span> &nbsp;|&nbsp;
+          <span class="cert-email">juvenal.nsengiyumva@auca.ac.rw</span>
+        </div>
+      </div>
+    </div>
+    <div class="cert-gold-rule"></div>
+  </header>
+
+  <!-- ── Issue date ── -->
+  <div class="cert-issue-date">Kigali, @issueDate</div>
+
+  <!-- ── Certificate title ── -->
+  <div class="cert-title-block">
+    <h1 class="cert-title">CERTIFICATE OF GOOD STANDING</h1>
+    <div class="cert-title-underline"></div>
+  </div>
+
+  <!-- ── Body text ── -->
+  <div class="cert-body">
+    <p class="cert-para">
+      I, the undersigned, <strong>@(Model.ApprovedBy ?? "Eng. Nsengiyumva Juvenal")</strong>,
+      Director for Admissions and Academic Records of the Adventist University of Central Africa,
+      hereby certify that:
+    </p>
+
+    <p class="cert-student-name">@Model.StudentName,</p>
+
+    <table class="cert-fields">
+      <tr>
+        <td class="cf-label">Born on</td>
+        <td class="cf-value"><strong>@bornDate</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">has been a regular student of this University, registered under ID No.</td>
+        <td class="cf-value"><strong>@Model.StudentID</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">From</td>
+        <td class="cf-value">
+          <strong>@Model.StudiedFrom</strong>
+          to
+          <strong>@(string.IsNullOrWhiteSpace(Model.StudiedTo) || Model.StudiedTo == "Date" ? "Date" : Model.StudiedTo)</strong>
+        </td>
+      </tr>
+      <tr>
+        <td class="cf-label">Year</td>
+        <td class="cf-value"><strong>@Model.Year</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">Faculty</td>
+        <td class="cf-value"><strong>@Model.Faculty</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">Major</td>
+        <td class="cf-value"><strong>@Model.Major</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">Academic year</td>
+        <td class="cf-value"><strong>@Model.AcademicYear</strong></td>
+      </tr>
+      <tr>
+        <td class="cf-label">Validity</td>
+        <td class="cf-value"><strong>@validUntil</strong></td>
+      </tr>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Comment))
+    {
+      <p class="cert-comment">@Model.Comment</p>
+    }
+
+    <p class="cert-purpose">
+      This certificate is issued for any legal or administrative purpose it may serve.
+    </p>
+  </div>
+
+  <!-- ── Signature + QR ── -->
+  <div class="cert-footer-row">
+    <div class="cert-qr-block">
+      <img src="@qrUrl" alt="Verification QR" class="cert-qr-img"/>
+      <div class="cert-qr-label">Scan to verify validity</div>
+    </div>
+
+    <div class="cert-signature-block">
+      <div class="cert-sig-line"></div>
+      <div class="cert-sig-name">@(Model.ApprovedBy ?? "Eng. Nsengiyumva Juvenal")</div>
+      <div class="cert-sig-title">Director for Admissions and Academic Records</div>
+      <div class="cert-sig-org">Adventist University of Central Africa</div>
+    </div>
+  </div>
+
+  <!-- ── Blue bottom bar ── -->
+  <div class="cert-bottom-bar"></div>
+</div>
+
+@section Scripts {
+  <script>
+    // Auto-focus print dialog if ?print=1 in query string
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('print') === '1') window.print();
+  </script>
+}

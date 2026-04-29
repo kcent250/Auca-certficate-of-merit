@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>@ViewData["Title"] – AUCA Certificates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/site.css"/>
+  @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <img src="~/images/auca-logo.png" class="logo-emblem-img" alt="AUCA logo" width="28" height="28"/>
+        <div class="logo-text">
+          <span class="logo-main">Adventist University of Central Africa</span>
+          <span class="logo-sub">Directorate for Admissions and Academic Records</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="/">Search Certificate</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    @RenderBody()
+  </main>
+
+  <footer class="site-footer">
+    <p>Mobile: (+250) 724 796 996 / 724 474 805 / 788 473 035 &nbsp;|&nbsp;
+       Email: <a href="mailto:registrar@auca.ac.rw">registrar@auca.ac.rw</a>
+    </p>
+  </footer>
+
+  <script src="~/js/site.js"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

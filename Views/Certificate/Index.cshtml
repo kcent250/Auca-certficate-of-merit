@@ -1,0 +1,106 @@
+@model CertificateApp.Models.SearchViewModel
+@{
+    ViewData["Title"] = "Search Student";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="search-page">
+
+  <!-- ── Hero ── -->
+  <section class="search-hero">
+    <h1 class="hero-title">Certificate of Good Standing</h1>
+    <p class="hero-sub">Search by student name or ID to generate an official certificate</p>
+  </section>
+
+  <!-- ── Search Form ── -->
+  <section class="search-section">
+    <form asp-controller="Certificate" asp-action="Search" method="post" class="search-form">
+      @Html.AntiForgeryToken()
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="SearchType" class="form-label">Search By</label>
+          <select name="SearchType" id="SearchType" class="form-select">
+            <option value="name" @(Model.SearchType == "name" ? "selected" : "")>Student Name</option>
+            <option value="id"   @(Model.SearchType == "id"   ? "selected" : "")>Student ID</option>
+          </select>
+        </div>
+
+        <div class="form-group flex-grow">
+          <label for="SearchTerm" class="form-label">Search Term</label>
+          <input type="text" name="SearchTerm" id="SearchTerm"
+                 value="@Model.SearchTerm"
+                 class="form-input"
+                 placeholder="Enter student name or ID…"
+                 autocomplete="off"/>
+        </div>
+
+        <div class="form-group form-action">
+          <button type="submit" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            Search
+          </button>
+        </div>
+      </div>
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+        <div class="alert alert-error">
+          @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+          {
+            <p>@err.ErrorMessage</p>
+          }
+        </div>
+      }
+    </form>
+  </section>
+
+  <!-- ── Results ── -->
+  @if (Model.Results.Any())
+  {
+    <section class="results-section">
+      <h2 class="results-title">@Model.Results.Count result(s) found</h2>
+
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Student ID</th>
+              <th>Faculty</th>
+              <th>Major</th>
+              <th>Year</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var r in Model.Results)
+            {
+              <tr>
+                <td class="td-name">@r.StudentName</td>
+                <td class="td-mono">@r.StudentID</td>
+                <td>@r.Faculty</td>
+                <td>@r.Major</td>
+                <td>@r.Year</td>
+                <td>
+                  <span class="badge @(r.Status?.ToLower() == "active" ? "badge-active" : "badge-other")">
+                    @r.Status
+                  </span>
+                </td>
+                <td>
+                  <a href="/Certificate/Preview?studentId=@Uri.EscapeDataString(r.StudentID ?? "")"
+                     class="btn btn-sm btn-outline" target="_blank">
+                    View Certificate
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
